@@ -202,6 +202,20 @@ joita ei pidä sekoittaa keskenään refaktoroinnissa:
    joskus jotain muuta (esim. NULL tai tyhjä merkkijono asennuksen
    siirtymävaiheessa). Ei muuteta, vain dokumentoitu.
 
+## 6a. Havaittu rivi riviltä -tarkastelun aikana (persistointiyksikköä varten)
+
+- **Rivi 260** (`$Qattributes->bindInt(':products_id', $order->products[$i]['id'])`)
+  sitoo attribuuttihaun `:products_id`-parametrin **suoraan** `$order->
+  products[$i]['id']`-arvolla, EI `tep_get_prid(...)`-käsitellyllä arvolla,
+  toisin kuin kaikki muut tämän tiedoston `:products_id`-sidonnat (esim.
+  rivit 180, 190, 215, 219). Koska `bindInt()` tekee joka tapauksessa
+  int-tyyppipakotuksen ja PHP:n numeerinen merkkijonon tulkinta lukee
+  johtavat numerot (esim. `(int)"12{1}"` === `12`), lopputulos on
+  käytännössä todennäköisesti sama kuin `tep_get_prid()`:n kanssa — mutta
+  tätä ei ole vahvistettu `bindInt()`:n tarkasta toteutuksesta asti, joten
+  merkitään epäjohdonmukaisuudeksi eikä oleteta vaarattomaksi. Säilytetään
+  täsmälleen alkuperäisen rivin mukaisena (raaka `id`, ei `tep_get_prid()`).
+
 ## 7. Ulkoinen infra johon uusi koodi saa nojata (`OSC\OM`)
 
 - `Registry` (47 riv.) — service-locator (`Registry::get('Db')`,
