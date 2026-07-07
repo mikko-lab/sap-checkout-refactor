@@ -157,6 +157,19 @@ class StockCheckerTest extends TestCase
         $this->assertCount(0, $statusCalls);
     }
 
+    // --- incrementOrderedCount(): checkout_process.php lines 212-216 ---
+
+    public function testIncrementOrderedCountBindsQtyAndProductId(): void
+    {
+        $db = new FakeDb();
+
+        $checker = new StockChecker($db);
+        $checker->incrementOrderedCount(['id' => '12{3}', 'qty' => 5]);
+
+        $this->assertCount(1, $db->preparedStatements);
+        $this->assertStringContainsString('products_ordered = products_ordered', $db->preparedStatements[0]);
+    }
+
     public function testMissingProductRowIsIgnoredWithoutError(): void
     {
         $db = new FakeDb(); // no registered query => fetch() returns false

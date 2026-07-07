@@ -122,4 +122,22 @@ class StockChecker
             $this->db->save('products', ['products_status' => '0'], ['products_id' => $productId]);
         }
     }
+
+    /**
+     * Mirrors checkout_process.php lines 212-216: the bestseller-list
+     * counter, incremented for every ordered product UNCONDITIONALLY --
+     * unlike updateStockForProduct(), this does not check STOCK_LIMITED.
+     * Kept in this class (not OrderPersister) because it writes to the same
+     * `products` table as the rest of this unit's methods; see DECISIONS.md
+     * for the table-ownership split rationale.
+     *
+     * @param array $product order->products[$i]-shaped: 'id', 'qty'
+     */
+    public function incrementOrderedCount(array $product): void
+    {
+        $stmt = $this->db->prepare('update :table_products set products_ordered = products_ordered + :products_ordered where products_id = :products_id');
+        $stmt->bindInt(':products_ordered', $product['qty']);
+        $stmt->bindInt(':products_id', tep_get_prid($product['id']));
+        $stmt->execute();
+    }
 }
