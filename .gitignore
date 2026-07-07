@@ -4,3 +4,7 @@ catalog/includes/OSC/Work/Cache/*.cache
 catalog/includes/OSC/Work/Session/*
 catalog/includes/OSC/Work/Logs/*.txt
 catalog/includes/OSC/Custom/*
+
+# checkout modernization PoC
+/vendor/
+.phpunit.result.cache

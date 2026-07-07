@@ -129,11 +129,26 @@ joita ei pidä sekoittaa keskenään refaktoroinnissa:
   koodissa selitetty, oletettavasti liittyy siihen että ladattavan tiedoston
   varasto on sidottu tiettyyn attribuuttikombinaatioon (esim. tiedostokoko/
   kielikohtainen versio), ei koko tuotteeseen.
-- Rivi 196: **jos** `products_attributes_filename` on asetettu (eli
-  kyseessä ladattava tuote), varastoa **ei vähennetä ollenkaan**
-  (`$stock_left = $Qstock->valueInt('products_quantity')` — pysyy
-  ennallaan). Tämä on tarkoituksellinen sääntö: ladattavia tuotteita ei
-  loppumisen mielessä "kulu" fyysisen varaston tapaan.
+- **Rivi 195–196 — todennettu bugi, ei arvaus.** Rivin 195 kommentti
+  sanoo "do not decrement quantities if products_attributes_filename
+  exists", mutta rivin 196 ehto `(DOWNLOAD_ENABLED != 'true') ||
+  tep_not_null($Qstock->value('products_attributes_filename'))` tekee
+  päinvastoin: se **vähentää** varastoa juuri silloin kun
+  `products_attributes_filename` ON asetettu (ja jättää vähentämättä kun
+  sitä EI ole, silloin kun `DOWNLOAD_ENABLED == 'true'`). Todennettu
+  `git blame`:lla: 2006 kommentti (`0c96314e`) kuvaa alkuperäistä, oikeaa
+  logiikkaa `(!$stock_values['products_attributes_filename'])`; commit
+  `619b10002` ("db class usage", 2015-04-16, Harald Ponce de Leon) korvasi
+  tämän mekaanisesti `tep_not_null(...)`:lla DB-kääre-migraation
+  yhteydessä — mutta `tep_not_null($x)` on **looginen vastakohta**
+  `!$x`:lle, ei sen synonyymi. Kyseessä on siis vahingossa käänteiseksi
+  muuttunut ehto yhden rivin API-siivouksen sivutuotteena, ei
+  tarkoituksellinen muutos (commit-viesti ja diffin muu sisältö ovat
+  puhdasta 1:1-syntaksiporttausta `tep_db_query()`:sta `$OSCOM_Db`:hen).
+  Bugi on edelleen läsnä upstream-repon nykyisessä masterissa (3000+
+  committia myöhemmin). **Refaktorointi säilyttää nykyisen (bugisen)
+  käytöksen identtisenä** — ei korjata hiljaa osana rakenteellista
+  siirtoa. Kirjattu myös DECISIONS.md:hen.
 - Jos varasto menee alle 1 JA `STOCK_ALLOW_CHECKOUT == 'false'`, tuote
   **deaktivoidaan** (`products_status = '0'`). Huomaa epäsymmetria: A-kohdan
   esitarkistus käyttää `STOCK_ALLOW_CHECKOUT != 'true'` (merkkijonovertailu

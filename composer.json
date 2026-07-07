@@ -1,0 +1,26 @@
+{
+    "name": "mikko-lab/sap-checkout-refactor",
+    "description": "PoC: incremental, testable extraction of the checkout_process.php order-finalization step. Autoloading is scoped ONLY to the new OSC\\OM\\Checkout namespace -- the rest of osCommerce continues to bootstrap via its existing require()-based loading, unmodified.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "OSC\\OM\\Checkout\\": "catalog/includes/OSC/OM/Checkout/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\Checkout\\": "tests/Checkout/",
+            "Tests\\Support\\": "tests/Support/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
